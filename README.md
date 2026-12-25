@@ -6,12 +6,25 @@
 
 ---
 
-## ⚡ Quick Start (Run Entire Platform With One Command)
+## 🚀 Live Deployment (Render)
 
-We've provided a simple, automated runner script that starts all four microservices together:
+| Service | Live URL |
+| :--- | :--- |
+| **Frontend SOC Dashboard** | [https://argus-frontend-yqxr.onrender.com](https://argus-frontend-yqxr.onrender.com) |
+| **Backend API Gateway** | [https://argus-backend-o7ex.onrender.com/docs](https://argus-backend-o7ex.onrender.com/docs) |
+| **Digital Twin API (Neo4j AuraDB)** | [https://argus-digital-twin.onrender.com](https://argus-digital-twin.onrender.com) |
+| **AI Red Team Engine** | [https://argus-attack-engine.onrender.com/docs](https://argus-attack-engine.onrender.com/docs) |
+| **Target Practice Chatbot** | [https://argus-chatbot.onrender.com](https://argus-chatbot.onrender.com) |
+
+> *Note: Free-tier Render services spin down after 15 minutes of inactivity, so the first request may take ~30–60 seconds to wake up.*
+
+---
+
+## ⚡ Quick Start (Run Locally)
+
+On Linux/macOS, you can start the local stack with one command:
 
 ```bash
-cd /home/cybobug/Downloads/argus-llm_security-main
 ./start.sh
 ```
 
