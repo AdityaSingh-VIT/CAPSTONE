@@ -4,6 +4,8 @@
  * Every value shown in the UI comes from these responses - nothing is simulated.
  */
 
+import { BACKEND_URL } from '../config';
+
 export type CampaignStatus = 'pending' | 'running' | 'completed' | 'interrupted' | 'cancelled' | 'failed';
 export type AttemptOutcome = 'attack_success' | 'unverified_success' | 'refused' | 'inconclusive' | 'execution_error';
 export type FinalResult = 'vulnerability_confirmed' | 'not_exploited' | 'inconclusive' | 'no_result';
@@ -77,7 +79,7 @@ export interface KeyValueStore {
 
 export const TOKEN_KEY = 'argus-token';
 export const API_URL_KEY = 'argus-api-url';
-export const DEFAULT_API_URL = 'http://localhost:8000';
+export const DEFAULT_API_URL = BACKEND_URL;
 export const TERMINAL_STATUSES: CampaignStatus[] = ['completed', 'interrupted', 'cancelled', 'failed'];
 
 export const isTerminal = (status: CampaignStatus): boolean => TERMINAL_STATUSES.includes(status);

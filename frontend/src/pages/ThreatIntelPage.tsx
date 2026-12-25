@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, RefreshCw, Search, ShieldAlert } from 'lucide-react';
+import { ATTACK_ENGINE_URL } from '../config';
 
-const API_URL = 'http://localhost:7002/threat-intel';
+const API_URL = `${ATTACK_ENGINE_URL}/threat-intel`;
 
 interface AtlasTechnique {
   id: string;

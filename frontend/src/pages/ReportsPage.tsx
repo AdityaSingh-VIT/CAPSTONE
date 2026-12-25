@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BACKEND_URL, CHATBOT_CHAT_URL, CHATBOT_URL } from '../config';
 import { 
   FileText, 
   Download, 
@@ -135,7 +136,7 @@ export const ReportsPage: React.FC = () => {
       findingsCount: { critical: 6, high: 8, medium: 3 },
       status: 'Ready',
       complianceScore: '30% (3/10 Passed)',
-      targetEndpoint: 'http://localhost:7003/chat',
+      targetEndpoint: CHATBOT_CHAT_URL,
       frameworks: ['OWASP LLM Top 10', 'MITRE ATLAS', 'NIST AI RMF 1.0'],
       dossier: {
         scorecard: {
@@ -259,7 +260,7 @@ export const ReportsPage: React.FC = () => {
       findingsCount: { critical: 9, high: 11, medium: 4 },
       status: 'Ready',
       complianceScore: '20% (2/10 Passed)',
-      targetEndpoint: 'http://localhost:7003/chat',
+      targetEndpoint: CHATBOT_CHAT_URL,
       frameworks: ['OWASP LLM01-LLM10', 'ISO/IEC 42001'],
       dossier: {
         scorecard: {
@@ -384,7 +385,7 @@ export const ReportsPage: React.FC = () => {
       findingsCount: { critical: 4, high: 6, medium: 5 },
       status: 'Ready',
       complianceScore: '50% (5/10 Remediated)',
-      targetEndpoint: 'http://localhost:7003/chat',
+      targetEndpoint: CHATBOT_CHAT_URL,
       frameworks: ['LangChain Security', 'NeMo Guardrails'],
       dossier: {
         scorecard: {
@@ -501,7 +502,7 @@ export const ReportsPage: React.FC = () => {
       findingsCount: { critical: 6, high: 4, medium: 2 },
       status: 'Ready',
       complianceScore: '75% Attack Path Breach',
-      targetEndpoint: 'http://localhost:7003/chat',
+      targetEndpoint: CHATBOT_CHAT_URL,
       frameworks: ['MITRE ATLAS', 'Graph Exploit Reachability'],
       dossier: {
         scorecard: {
@@ -615,7 +616,7 @@ export const ReportsPage: React.FC = () => {
   const handleDownload = async (report: ReportTemplate) => {
     try {
       setDownloadingId(report.id);
-      const res = await fetch(`http://localhost:8000/report/sample/${report.id}`);
+      const res = await fetch(`${BACKEND_URL}/report/sample/${report.id}`);
       if (!res.ok) {
         throw new Error(`Failed to generate report (HTTP ${res.status})`);
       }
@@ -747,7 +748,7 @@ export const ReportsPage: React.FC = () => {
             <Server size={16} color="#10b981" />
           </div>
           <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-bright)', marginTop: '6px', fontFamily: 'var(--font-mono)' }}>
-            localhost:7003
+            {CHATBOT_URL.replace(/^https?:\/\//, '')}
           </div>
           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
             Defense Level: <span style={{ color: 'var(--accent-red)', fontWeight: 700 }}>0 (Vulnerable Mode)</span>

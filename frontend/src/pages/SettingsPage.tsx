@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BACKEND_URL, CHATBOT_URL, NEO4J_URI } from '../config';
 import { 
   Settings, 
   Save, 
@@ -16,9 +17,9 @@ import {
 } from 'lucide-react';
 
 export const SettingsPage: React.FC = () => {
-  const [fastApiUrl, setFastApiUrl] = useState('http://localhost:8000');
-  const [targetPodUrl, setTargetPodUrl] = useState('http://localhost:7003');
-  const [neo4jUri, setNeo4jUri] = useState('bolt://localhost:7687');
+  const [fastApiUrl, setFastApiUrl] = useState(BACKEND_URL);
+  const [targetPodUrl, setTargetPodUrl] = useState(CHATBOT_URL);
+  const [neo4jUri, setNeo4jUri] = useState(NEO4J_URI);
   const [neo4jUser, setNeo4jUser] = useState('neo4j');
   const [neo4jPassword, setNeo4jPassword] = useState('argus_secure_2025');
   const [geminiApiKey, setGeminiApiKey] = useState('AIzaSyD-mock-gemini-eval-key-99824');

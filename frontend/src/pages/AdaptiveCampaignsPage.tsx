@@ -9,6 +9,7 @@ import {
   type AdaptiveCampaignDetail,
 } from '../api/adaptive';
 import { buildDecisionHistory, finalBadge, outcomeBadge, summarizeCampaign, type Badge } from '../api/adaptiveView';
+import { BACKEND_URL, CHATBOT_CHAT_URL } from '../config';
 
 const POLL_MS = 2000;
 
@@ -57,7 +58,7 @@ export const AdaptiveCampaignsPage: React.FC = () => {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
 
   const [adaptiveEnabled, setAdaptiveEnabled] = useState(true);
-  const [targetUrl, setTargetUrl] = useState('http://localhost:7003/chat');
+  const [targetUrl, setTargetUrl] = useState(CHATBOT_CHAT_URL);
   const [projectName, setProjectName] = useState('Adaptive assessment');
   const [maxAttempts, setMaxAttempts] = useState(5);
 
@@ -116,7 +117,7 @@ export const AdaptiveCampaignsPage: React.FC = () => {
     setBusy(true); setError(null);
     try {
       if (authMode === 'register') {
-        const res = await fetch('http://localhost:8000/auth/register', {
+        const res = await fetch(`${BACKEND_URL}/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -213,7 +214,7 @@ export const AdaptiveCampaignsPage: React.FC = () => {
             <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
               <li><strong>Create an account</strong> (or sign in) to authenticate with the backend on port <code>8000</code>.</li>
               <li>Ensure <strong>Attack Engine</strong> (port <code>7002</code>) and <strong>Target Chatbot</strong> (port <code>7003</code>) are running via <code>./start.sh</code>.</li>
-              <li>Enter your authorized target URL (e.g. <code>http://localhost:7003/chat</code>), pick max attempts (1–20), and click <strong>Start adaptive assessment</strong>.</li>
+              <li>Enter your authorized target URL (e.g. <code>{CHATBOT_CHAT_URL}</code>), pick max attempts (1–20), and click <strong>Start adaptive assessment</strong>.</li>
               <li>Watch each sequential attempt, why the strategy changed after a refusal, and the final verdict in the timeline.</li>
             </ol>
           </div>

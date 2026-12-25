@@ -26,7 +26,7 @@ load_dotenv()
 logger = logging.getLogger("digital_twin.neo4j")
 
 URI = os.getenv("NEO4J_URI")
-USERNAME = os.getenv("NEO4J_USERNAME")
+USERNAME = os.getenv("NEO4J_USERNAME") or os.getenv("NEO4J_USER")
 PASSWORD = os.getenv("NEO4J_PASSWORD")
 
 _REQUIRED = {"NEO4J_URI": URI, "NEO4J_USERNAME": USERNAME, "NEO4J_PASSWORD": PASSWORD}

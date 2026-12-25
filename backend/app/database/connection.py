@@ -17,10 +17,17 @@ from sqlalchemy.orm import DeclarativeBase
 
 load_dotenv()
 
-DATABASE_URL: str = os.getenv(
+_raw_db_url: str = os.getenv(
     "DATABASE_URL",
     "sqlite+aiosqlite:///./argus.db",
 )
+# Normalize Render/Heroku-style Postgres URLs for SQLAlchemy asyncpg.
+if _raw_db_url.startswith("postgres://"):
+    DATABASE_URL = _raw_db_url.replace("postgres://", "postgresql+asyncpg://", 1)
+elif _raw_db_url.startswith("postgresql://"):
+    DATABASE_URL = _raw_db_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+else:
+    DATABASE_URL = _raw_db_url
 
 engine = create_async_engine(DATABASE_URL, echo=False, future=True)
 

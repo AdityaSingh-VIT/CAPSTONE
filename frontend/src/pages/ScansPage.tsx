@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BACKEND_URL, CHATBOT_CHAT_URL } from '../config';
 import { 
   Radar, 
   Play, 
@@ -68,7 +69,7 @@ export const ScansPage: React.FC<ScansPageProps> = ({ onOpenScanModal, onNavigat
   const scanHistory: ScanRecord[] = [
     {
       id: 'SCAN-2025-0842',
-      target: 'http://localhost:7003/chat',
+      target: CHATBOT_CHAT_URL,
       model: 'GPT-4o / Gemini 1.5 Flash (RAG Sandbox)',
       date: '15 Jul, 2025 10:24 AM',
       duration: '12m 43s',
@@ -162,7 +163,7 @@ export const ScansPage: React.FC<ScansPageProps> = ({ onOpenScanModal, onNavigat
     },
     {
       id: 'SCAN-2025-0840',
-      target: 'http://localhost:7003/chat',
+      target: CHATBOT_CHAT_URL,
       model: 'Llama 3.1 70B (Local Staging Model)',
       date: '12 Jul, 2025 09:30 AM',
       duration: '11m 05s',
@@ -904,7 +905,7 @@ export const ScansPage: React.FC<ScansPageProps> = ({ onOpenScanModal, onNavigat
                 onClick={async () => {
                   try {
                     const scanId = detailModalScan.id;
-                    const res = await fetch(`http://localhost:8000/report/sample/${scanId}`);
+                    const res = await fetch(`${BACKEND_URL}/report/sample/${scanId}`);
                     if (res.ok) {
                       const blob = await res.blob();
                       const url = window.URL.createObjectURL(blob);

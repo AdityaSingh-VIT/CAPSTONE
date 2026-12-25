@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { CHATBOT_URL } from '../config';
 import { 
   Bot, 
   Send, 
@@ -87,7 +88,7 @@ export const TargetChatbotPage: React.FC<TargetChatbotProps> = ({
   const [uploadStatus, setUploadStatus] = useState<string>('');
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const CHATBOT_API = 'http://localhost:7003';
+  const CHATBOT_API = CHATBOT_URL;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

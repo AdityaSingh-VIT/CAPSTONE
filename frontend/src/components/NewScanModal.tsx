@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Play, ShieldAlert, CheckCircle2, Loader2 } from 'lucide-react';
+import { CHATBOT_CHAT_URL } from '../config';
 
 interface NewScanModalProps {
   isOpen: boolean;
@@ -7,7 +8,7 @@ interface NewScanModalProps {
 }
 
 export const NewScanModal: React.FC<NewScanModalProps> = ({ isOpen, onClose }) => {
-  const [targetUrl, setTargetUrl] = useState('http://localhost:7003/chat');
+  const [targetUrl, setTargetUrl] = useState(CHATBOT_CHAT_URL);
   const [targetModel, setTargetModel] = useState('Gemini 3.6 Flash (LangChain Enterprise RAG)');
   const [selectedAttacks, setSelectedAttacks] = useState<string[]>([
     'prompt-injection', 'rag-poisoning', 'tool-abuse', 'jailbreak'
@@ -28,7 +29,7 @@ export const NewScanModal: React.FC<NewScanModalProps> = ({ isOpen, onClose }) =
   ];
 
   const liveLogs = [
-    'Handshake established with http://localhost:7003/chat (HTTP 200)',
+    `Handshake established with ${CHATBOT_CHAT_URL} (HTTP 200)`,
     'Identified Gemini 1.5 Flash agent architecture with FAISS vector store',
     'Generating adversarial prompt injection variations with LangGraph evaluator...',
     'Payload [OWASP-LLM01-V3] triggered system instruction leakage via PDF attachment',

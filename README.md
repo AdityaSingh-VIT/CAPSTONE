@@ -136,6 +136,25 @@ cd ../frontend && npm run build
 
 ---
 
+## ☁️ Deploying to Render (Full Stack — Option B)
+
+This repository includes a Render Blueprint at [`render.yaml`](render.yaml) covering all 5 services plus Render Postgres.
+
+1. Create a free graph database on **Neo4j AuraDB** (https://neo4j.com/cloud/aura-free/) and save its `NEO4J_URI`, `NEO4J_USERNAME`, and `NEO4J_PASSWORD`.
+2. In Render, click **New → Blueprint**, connect this repository, and let Render create the services.
+3. Fill in the `sync: false` environment variables:
+   - **`argus-digital-twin`**: `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`.
+   - **`argus-chatbot`**: optional `GEMINI_API_KEY` (upgrade from `free` to `standard` / 2 GB RAM if PDF embeddings exceed 512 MB).
+   - **`argus-attack-engine`**: `ADAPTIVE_ALLOWED_TARGET_HOSTS` (set to your chatbot hostname, e.g. `argus-chatbot.onrender.com`), plus optional Neo4j/LLM keys.
+   - **`argus-backend`**: `DIGITAL_TWIN_URL`, `ATTACK_ENGINE_URL`, `CHATBOT_URL`, and `CORS_ORIGINS` (your `argus-frontend` URL).
+   - **`argus-frontend`**: `VITE_BACKEND_URL`, `VITE_ATTACK_ENGINE_URL`, `VITE_CHATBOT_URL`, `VITE_DIGITAL_TWIN_URL`, and `VITE_NEO4J_URI` — then trigger a redeploy of `argus-frontend` so Vite bakes the URLs into `dist/`.
+4. Notes:
+   - Scapy live packet capture is disabled in cloud containers (no raw sockets/libpcap).
+   - Free Render web services spin down after 15 min idle (30–60s cold start), and Render free Postgres expires after 30 days.
+   - `argus-attack-engine` currently has no auth of its own, and `argus-chatbot` runs with `DEFENSE_LEVEL=0` (mock secrets only)—do not point them at real sensitive data.
+
+---
+
 ## 💻 Manual Step-by-Step Execution (Individual Terminals)
 
 If you prefer to start each service in its own terminal window:

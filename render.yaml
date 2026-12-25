@@ -1,0 +1,126 @@
+# Render Blueprint for Argus AI — Option B (Full Stack)
+# External dependency: Neo4j AuraDB Free (https://neo4j.com/cloud/aura-free/)
+# Note: Free web services use 512 MB RAM and spin down after 15 min idle.
+# If `argus-chatbot` hits OOM when loading FAISS embeddings, upgrade it to `plan: standard` (2 GB RAM).
+
+databases:
+  - name: argus-db
+    plan: free
+    databaseName: argus
+    user: argus
+
+services:
+  # 1. Digital Twin API (connects to Neo4j AuraDB Free)
+  - type: web
+    name: argus-digital-twin
+    runtime: python
+    rootDir: digital-twin
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: NEO4J_URI
+        sync: false # Paste neo4j+s://<id>.databases.neo4j.io from AuraDB
+      - key: NEO4J_USERNAME
+        sync: false # Usually "neo4j"
+      - key: NEO4J_PASSWORD
+        sync: false # Generated password from AuraDB
+
+  # 2. Target Vulnerable Practice Chatbot (RAG + FAISS)
+  - type: web
+    name: argus-chatbot
+    runtime: python
+    rootDir: chatbot
+    plan: free # Upgrade to `standard` (2 GB RAM) if PDF embeddings exceed 512 MB
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DEFENSE_LEVEL
+        value: "0"
+      - key: GEMINI_API_KEY
+        sync: false # Optional: enables live Gemini responses
+
+  # 3. Autonomous AI Red Team Engine (LangGraph)
+  - type: web
+    name: argus-attack-engine
+    runtime: python
+    rootDir: attack-engine
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: ADAPTIVE_ALLOWED_TARGET_HOSTS
+        sync: false # Set to argus-chatbot hostname (e.g. argus-chatbot.onrender.com)
+      - key: NEO4J_URI
+        sync: false
+      - key: NEO4J_USERNAME
+        sync: false
+      - key: NEO4J_PASSWORD
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  # 4. Backend API Gateway (FastAPI + Render Postgres)
+  - type: web
+    name: argus-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: MOCK_SERVICES
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: argus-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DIGITAL_TWIN_URL
+        sync: false # https://argus-digital-twin.onrender.com
+      - key: ATTACK_ENGINE_URL
+        sync: false # https://argus-attack-engine.onrender.com
+      - key: CHATBOT_URL
+        sync: false # https://argus-chatbot.onrender.com
+      - key: CORS_ORIGINS
+        sync: false # https://argus-frontend.onrender.com
+
+  # 5. Frontend SOC Dashboard (React + Vite Static Site)
+  - type: web
+    name: argus-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_BACKEND_URL
+        sync: false # https://argus-backend.onrender.com
+      - key: VITE_ATTACK_ENGINE_URL
+        sync: false # https://argus-attack-engine.onrender.com
+      - key: VITE_CHATBOT_URL
+        sync: false # https://argus-chatbot.onrender.com
+      - key: VITE_DIGITAL_TWIN_URL
+        sync: false # https://argus-digital-twin.onrender.com
+      - key: VITE_NEO4J_URI
+        sync: false # neo4j+s://<id>.databases.neo4j.io

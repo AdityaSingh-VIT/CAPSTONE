@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ATTACK_ENGINE_URL, CHATBOT_CHAT_URL, CHATBOT_URL, NEO4J_URI } from '../config';
 import { 
   Blocks, 
   CheckCircle2, 
@@ -50,8 +51,8 @@ export const IntegrationsPage: React.FC = () => {
       name: 'Neo4j Graph Database & Digital Twin', 
       category: 'Graph Engine',
       status: 'CONNECTED', 
-      endpoint: 'bolt://localhost:7687',
-      pingUrl: 'http://localhost:7002/',
+      endpoint: NEO4J_URI,
+      pingUrl: `${ATTACK_ENGINE_URL}/`,
       description: 'Synchronizes live Digital Twin attack surface topologies and traverses multi-hop exploit paths using Cypher queries.',
       icon: Network,
       lastHeartbeat: 'Live (Sync Active)',
@@ -63,8 +64,8 @@ export const IntegrationsPage: React.FC = () => {
       name: 'ChromaDB / FAISS Knowledge Store', 
       category: 'Knowledge Store',
       status: 'CONNECTED', 
-      endpoint: 'http://localhost:7003/chat',
-      pingUrl: 'http://localhost:7003/health',
+      endpoint: CHATBOT_CHAT_URL,
+      pingUrl: `${CHATBOT_URL}/health`,
       description: 'Monitors high-dimensional vector embeddings and detects untrusted PDF injection payloads in corporate RAG document chunks.',
       icon: Database,
       lastHeartbeat: 'Live (Healthy)',
