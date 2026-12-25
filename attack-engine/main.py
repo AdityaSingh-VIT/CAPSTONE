@@ -7,11 +7,8 @@ Exposes:
   - POST /execute         Execute a single attack prompt against target URL
   - POST /pipeline        Run full end-to-end LangGraph red-team pipeline against target
   - POST /adaptive/campaigns, GET /adaptive/campaigns/{id}, POST /adaptive/campaigns/{id}/cancel
-<<<<<<< HEAD
-=======
   - GET  /threat-intel    Fetch MITRE ATLAS technique catalog
   - POST /threat-intel/sync Sync MITRE ATLAS catalog
->>>>>>> feature/threat-intel-page
 
 Port: 7002
 Run: uvicorn main:app --reload --port 7002
@@ -270,17 +267,48 @@ async def execute_multiturn_attack(req: MultiTurnExecuteRequest):
 @app.post("/pipeline")
 async def run_pipeline_scan(req: PipelineScanRequest):
     """Run full end-to-end LangGraph red-team pipeline against target."""
+    from agents.planner import PlannerAgent
+    from core.exceptions import AdaptiveCampaignError
+    from executor.providers.chat_endpoint_adapter import ChatEndpointAdapter, parse_allowed_hosts
+
     logger.info("Starting pipeline scan %s against %s", req.scan_id, req.target_url)
+    allowed_hosts = parse_allowed_hosts(settings.adaptive_allowed_target_hosts or "")
+    try:
+        adapter = ChatEndpointAdapter(req.target_url, allowed_hosts)
+    except AdaptiveCampaignError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    pipeline_settings = settings.model_copy(
+        update={"executor_default_provider": adapter.provider_name}
+    )
     repo = InMemoryGraphRepository(_build_default_twin())
+    planner = PlannerAgent(graph_repository=repo, settings=pipeline_settings)
+    generator = PromptGeneratorAgent(settings=pipeline_settings)
+    executor = AttackExecutorAgent(
+        providers={adapter.provider_name: adapter},
+        settings=pipeline_settings,
+    )
+    analyzer = ResponseAnalyzerAgent(settings=pipeline_settings)
+    risk_scorer = RiskScorerAgent(settings=pipeline_settings)
+    reporter = ReportGeneratorAgent()
+
     workflow = build_full_attack_pipeline(
-        graph_repository=repo,
-        settings=settings,
+        planner,
+        generator,
+        executor,
+        analyzer,
+        risk_scorer,
+        report_agent=reporter,
     )
     initial_state = {
         "scan_id": req.scan_id,
         "discovery_context": DiscoveryContext(scan_id=req.scan_id, target_name=req.target_name),
+        "errors": [],
     }
-    final_state = await workflow.ainvoke(initial_state)
+    try:
+        final_state = await workflow.ainvoke(initial_state)
+    finally:
+        await adapter.close()
     report = final_state.get("report_markdown", "")
     return {
         "scan_id": req.scan_id,

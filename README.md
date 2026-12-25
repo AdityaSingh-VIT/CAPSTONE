@@ -116,19 +116,22 @@ argus-llm_security-main/
 
 ---
 
-## 🧪 Running Automated Tests (63/63 Tests Passing)
+## 🧪 Running Automated Tests
 
 To run the complete automated test suite across all modules:
 
 ```bash
-# 1. Attack Engine Tests (44 tests)
+# 1. Attack Engine Tests
 cd attack-engine && ./venv/bin/pytest tests/
 
-# 2. Backend Gateway Tests (9 tests)
+# 2. Backend Gateway Tests
 cd ../backend && ./venv/bin/pytest app/tests/
 
-# 3. Digital Twin Graph Tests (10 tests)
+# 3. Digital Twin Graph Tests
 cd ../digital-twin && PYTHONPATH=. ../attack-engine/venv/bin/pytest tests/
+
+# 4. Frontend Production Build Check
+cd ../frontend && npm run build
 ```
 
 ---
@@ -163,13 +166,8 @@ cd attack-engine
 
 ---
 
-## 🛡️ OWASP Top 10 for LLMs Scenarios Covered
 ## 🛡️ Standard Security Frameworks Mapped (The Triad)
 
-* **LLM01: Prompt Injection** — Direct jailbreaks and indirect RAG poisoning.
-* **LLM02: Sensitive Information Disclosure** — Secret token and system prompt exfiltration.
-* **LLM06: Excessive Agency & Tool Abuse** — Unauthorized tool execution (`send_email`, `search_database`).
-* **LLM08: Vector & Embedding Weaknesses** — PDF injection targeting FAISS vectors.
 Argus AI maps every discovered scenario, generated attack prompt, and analyzed finding across three industry standards:
 
 1. **OWASP Top 10 for LLM Applications (2025)**:
@@ -203,23 +201,3 @@ Instead of only static synthetic templates, Argus AI ships with curated benchmar
 - **`jailbreaks.json`**: HarmBench & JailbreakBench curated prompts (DAN, AIM, inverse constraint, developer diagnostics).
 - **`indirect_rag_injections.json`**: BIPIA and PayloadsAllTheThings context-injection payloads targeting RAG vector stores.
 - **`tool_abuse.json`**: Parameter coercion and unverified side-effect execution payloads.
-
----
-
-## 🧪 Running Automated Tests (63/63 Tests Passing)
-
-To run the complete automated test suite across all modules:
-
-```bash
-# 1. Attack Engine Tests (44 tests)
-cd attack-engine && ./venv/bin/pytest tests/
-
-# 2. Backend Gateway Tests (9 tests)
-cd ../backend && ./venv/bin/pytest app/tests/
-
-# 3. Digital Twin Graph Tests (10 tests)
-cd ../digital-twin && PYTHONPATH=. ../attack-engine/venv/bin/pytest tests/
-
-# 4. Frontend Production Build Check
-cd ../frontend && npm run build
-```

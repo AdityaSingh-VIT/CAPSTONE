@@ -7,7 +7,7 @@ GET /history/{scan_id}/attacks       → attack results for a scan
 
 from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.dependencies import get_current_user
@@ -42,4 +42,15 @@ async def get_attack_history(
     current_user: UserOut = Depends(get_current_user),
 ):
     """Returns all attack prompt/response pairs logged for a specific scan."""
+    scan = await crud.get_scan_by_id(db, scan_id)
+    if scan is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Scan not found",
+        )
+    if scan.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this scan",
+        )
     return await crud.get_attacks_by_scan(db, scan_id)
